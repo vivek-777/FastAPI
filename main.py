@@ -1,5 +1,6 @@
 from fastapi import FastAPI, Request
 from mockData import products
+from dtos import ProductDTO
 
 app = FastAPI()
 
@@ -33,3 +34,29 @@ def greet_user(request: Request):
     # name = dict(request.query_params).get("name", "Guest")
     # age = dict(request.query_params).get("age", "unknown")
     return {"message": f"Hello, {name}!, your Age is {age}"}
+
+
+## Different Types of HTTP Methods ----------------------------------------------------
+
+#pydantic model
+
+@app.post("/product")
+def create_product(product: ProductDTO):
+    products.append(product.model_dump())
+    return {"message": "Product created successfully", "product": product.model_dump()}
+
+@app.put("/product/{product_id}")
+def update_product(data: ProductDTO, product_id: int):
+    for i, product in enumerate(products):
+        if product["id"] == product_id:
+            products[i].update(data.model_dump())
+            return {"message": "Product updated successfully", "product": products[i]}
+    return {"error": "Product not found"}
+
+@app.delete("/product/{product_id}")
+def delete_product(product_id: int):
+    for i, product in enumerate(products):
+        if product["id"] == product_id:
+            products.pop(i)
+            return {"message": "Product deleted successfully"}
+    return {"error": "Product not found"}
